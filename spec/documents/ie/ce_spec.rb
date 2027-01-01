@@ -42,4 +42,17 @@ describe BRDocuments::IE::CE do
   end
 
   include_examples "IE basic specs"
+
+  it 'must accept the other initial numbers used by the state' do
+    %w(07.006651-5 07.123456-0).each do |number|
+      expect(described_class.valid?(number)).to be_truthy
+      expect(described_class.pretty(described_class.strip(number))).to eq(number)
+    end
+  end
+
+  it 'must refuse unknown initial numbers and wrong verify digits' do
+    %w(05.123456-4 08.123456-2 07.006651-6).each do |number|
+      expect(described_class.valid?(number)).to be_falsey
+    end
+  end
 end

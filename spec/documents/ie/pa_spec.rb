@@ -36,4 +36,17 @@ describe BRDocuments::IE::PA do
   end
 
   include_examples "IE basic specs"
+
+  it 'must accept the other initial numbers used by the state' do
+    %w(75.123.456-7 79.123.456-8).each do |number|
+      expect(described_class.valid?(number)).to be_truthy
+      expect(described_class.pretty(described_class.strip(number))).to eq(number)
+    end
+  end
+
+  it 'must refuse unknown initial numbers and wrong verify digits' do
+    %w(16.123.456-9 74.123.456-4 75.123.456-8).each do |number|
+      expect(described_class.valid?(number)).to be_falsey
+    end
+  end
 end

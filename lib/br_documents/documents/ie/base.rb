@@ -15,6 +15,8 @@ module BRDocuments
       INITIAL_FIX_NUMBERS_POSITION = 0
       # No one
       FIXED_INITIAL_NUMBERS = []
+      # Other initial numbers that are also valid (e.g: new ranges released by the state)
+      OTHER_INITIAL_NUMBERS = []
 
       def valid?
         return false unless valid_fixed_digits?
@@ -37,9 +39,9 @@ module BRDocuments
           number = new(number).normalize
 
           initial_pos = fixed_digits_positions
-          fixed_numbers = fixed_digits
+          allowed_numbers = [fixed_digits, *other_initial_digits]
 
-          return (number.slice(initial_pos, fixed_numbers.size) == fixed_numbers)
+          allowed_numbers.any? { |numbers| number.slice(initial_pos, numbers.size) == numbers }
         end
 
         def generate_root_numbers
@@ -62,6 +64,16 @@ module BRDocuments
 
         def set_fixed_digits(initial_numbers)
           self.const_set('FIXED_INITIAL_NUMBERS', initial_numbers).freeze
+        end
+
+        def other_initial_digits
+          self.const_get('OTHER_INITIAL_NUMBERS')
+        end
+
+        def set_other_initial_digits(initial_numbers)
+          numbers = initial_numbers.map { |number| number.to_s.chars.map(&:to_i) }
+
+          self.const_set('OTHER_INITIAL_NUMBERS', numbers).freeze
         end
 
         protected
