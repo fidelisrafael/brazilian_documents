@@ -77,6 +77,33 @@ describe BRDocuments::CNPJ do
     expect(described_class.invalid?(document_number)).to be true
   end
 
+  describe 'with letters' do
+    # Example from Receita Federal
+    let(:document_number) { '12.ABC.345/01DE-35' }
+
+    it 'correctly validate document number' do
+      expect(described_class.valid?(document_number)).to be true
+      expect(described_class.valid?('12ABC34501DE35')).to be true
+      expect(described_class.valid?('12.abc.345/01de-35')).to be true
+    end
+
+    it 'correctly mark document number as invalid' do
+      expect(described_class.valid?('12.ABC.345/01DE-36')).to be false
+      expect(described_class.valid?('12.ABD.345/01DE-35')).to be false
+      expect(described_class.valid?('12.ABC.345/01DE-3A')).to be false
+    end
+
+    it 'calculates all verify digits for document' do
+      expect(described_class.calculate_verify_digits('12.ABC.345/01DE')).to eq([3, 5])
+    end
+
+    it 'keeps the letters in the document number' do
+      expect(described_class.strip(document_number)).to eq('12ABC34501DE35')
+      expect(described_class.pretty('12abc34501de35')).to eq(document_number)
+      expect(described_class.root_number_to_s(document_number)).to eq('12ABC34501DE')
+    end
+  end
+
   it 'consider nil document_number as invalid document' do
     expect(described_class.valid?(nil)).to eq(false)
   end
